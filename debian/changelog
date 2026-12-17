@@ -1,3 +1,9 @@
+lxqt-qtplugin (2.1.0-1deepin1) unstable; urgency=medium
+
+  * fix: link Qt6 GuiPrivate for qpa platform headers on Qt >= 6.10.
+
+ -- xiepengfei <xiepengfei@uniontech.com>  Thu, 17 Dec 2026 21:30:00 +0800
+
 lxqt-qtplugin (2.1.0-1) unstable; urgency=medium
 
   * New upstream version 2.1.0

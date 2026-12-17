@@ -1,3 +1,17 @@
+lxqt-qtplugin (2.1.0-1deepin1) unstable; urgency=medium
+
+  * fix: link Qt6 GuiPrivate for qpa platform headers on Qt >= 6.10
+    - Since Qt 6.10 the private platform headers (qpa/qplatformmenu.h,
+      qpa/qplatformthemeplugin.h) are no longer exposed via
+      Qt6Gui_PRIVATE_INCLUDE_DIRS; find the standalone Qt6GuiPrivate
+      package explicitly and link Qt6::GuiPrivate on the qtlxqt target
+      so the plugin builds against Qt 6.12 (deepin OBS build fix).
+    - Backport of upstream lxqt/lxqt-qtplugin commit 9047394
+      (PR #100, released in 2.2.0).
+    - No change on the Qt 6.8 baseline (version gate evaluates false).
+
+ -- pengfeixx <913890897@qq.com>  Thu, 17 Dec 2026 21:30:00 +0800
+
 lxqt-qtplugin (2.1.0-1) unstable; urgency=medium
 
   * New upstream version 2.1.0

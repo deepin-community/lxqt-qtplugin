@@ -1,0 +1,58 @@
+Description: Fix build with Qt >= 6.10: find Qt6GuiPrivate for qpa headers
+ Since Qt 6.10, private platform headers (qpa/qplatformmenu.h,
+ qpa/qplatformthemeplugin.h) are no longer exposed on the default include
+ path via Qt6Gui_PRIVATE_INCLUDE_DIRS (the variable is empty when only the
+ public Qt6Gui module is found); they are only provided by the standalone
+ Qt6GuiPrivate CMake package.  Find it explicitly on Qt >= 6.10 and link
+ Qt6::GuiPrivate on the qtlxqt target, so the plugin builds against
+ Qt 6.12 (fixes the deepin OBS build failure with qt6-base-dev 6.12).
+ .
+ On Qt <= 6.9 (the 6.8 baseline) the version gate evaluates false and
+ Qt6::GuiPrivate is still auto-created by Qt6GuiTargets.cmake, so nothing
+ changes there.
+ .
+ Backport of upstream lxqt/lxqt-qtplugin commit 9047394 ("cmake: fix build
+ with Qt 6.10", PR #100, released in 2.2.0), adapted to the 2.1.0 source.
+Author: pengfeixx <913890897@qq.com>
+Forwarded: https://github.com/lxqt/lxqt-qtplugin/pull/100
+Last-Update: 2026-12-17
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -23,6 +23,14 @@ find_package(Qt6DBus ${QT_MINIMUM_VERSION} REQUIRED)
+ find_package(Qt6LinguistTools ${QT_MINIMUM_VERSION} REQUIRED)
+ find_package(Qt6Widgets ${QT_MINIMUM_VERSION} REQUIRED)
+ find_package(Qt6XdgIconLoader ${QTXDG_MINIMUM_VERSION} REQUIRED)
++
++# Since Qt 6.10, private platform headers (qpa/*.h) are no longer exposed on
++# the include path via Qt6Gui_PRIVATE_INCLUDE_DIRS; they are only provided by
++# the standalone Qt6GuiPrivate CMake package, so find it explicitly.
++if (Qt6Gui_VERSION VERSION_GREATER_EQUAL "6.10.0")
++    find_package(Qt6GuiPrivate REQUIRED)
++endif()
++
+ find_package(lxqt2-build-tools ${LXQTBT_MINIMUM_VERSION} REQUIRED)
+ find_package(dbusmenu-lxqt ${DBUSMENU_MINIMUM_VERSION} REQUIRED)
+ find_package(fm-qt6 ${FMQT_MINIMUM_VERSION} REQUIRED)
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 008e2be..6bcd84e 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -33,10 +33,13 @@ target_compile_definitions(qtlxqt
+ )
+ 
+ target_link_libraries(qtlxqt
+-    Qt6::Widgets
+-    Qt6::DBus
+-    dbusmenu-lxqt
+-    Qt6XdgIconLoader
++    PRIVATE
++        Qt6::GuiPrivate
++    PUBLIC
++        Qt6::Widgets
++        Qt6::DBus
++        dbusmenu-lxqt
++        Qt6XdgIconLoader
+ )
+ 
+ lxqt_query_qt(_QT_PLUGINS_DIR QT_INSTALL_PLUGINS)
